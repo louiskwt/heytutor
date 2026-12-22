@@ -26,6 +26,12 @@ htmlcov/
 .env.*
 !.env.example
 
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+.pgdata/
+
 # OS & editor files
 .DS_Store
 .vscode/
