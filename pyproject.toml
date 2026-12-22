@@ -1,0 +1,35 @@
+[tool.uv.workspace]
+members = ["core", "bots/telegram_bot"]
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.14.0",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["bots/telegram_bot/tests", "core/tests"]
+pythonpath = ["bots/telegram_bot/src", "core/src", "core/tests", "bots/telegram_bot/tests"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["bots/telegram_bot/src", "bots/telegram_bot/tests", "core/src", "core/tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC", "DTZ", "PT", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101"]
+"core/migrations/**" = ["E501"]
+"core/tests/test_seed_import.py" = ["E501"]
+
+[tool.ruff.format]
+quote-style = "double"
