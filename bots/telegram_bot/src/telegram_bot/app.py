@@ -36,24 +36,9 @@ from telegram_bot.runtime import Runtime
 logger = logging.getLogger(__name__)
 
 
-async def post_init(application: Application) -> None:
-    commands = [
-        BotCommand("start", "開始使用"),
-        BotCommand("contact", "聯絡方法"),
-        BotCommand("newcase", "最新個案"),
-        BotCommand("applications", "申請記錄"),
-        BotCommand("matches", "個案配對"),
-        BotCommand("grant_premium", "升級用户"),
-        BotCommand("hide", "屏蔽個案"),
-        BotCommand("unhide", "取消屏蔽"),
-        BotCommand("takedown", "個案下架"),
-        BotCommand("ban", "封鎖用户"),
-    ]
-    await application.bot.set_my_commands(commands)
-
 def build_application(settings: Settings | None = None) -> Application:
     settings = settings or get_settings()
-    application = Application.builder().token(settings.tg_bot_token).post_init(post_init).build()
+    application = Application.builder().token(settings.tg_bot_token).build()
     runtime = Runtime(settings.database_url)
     application.bot_data["settings"] = settings
     application.bot_data["runtime"] = runtime
@@ -78,6 +63,19 @@ def build_application(settings: Settings | None = None) -> Application:
 
 async def _post_init(application: Application) -> None:
     runtime: Runtime = application.bot_data["runtime"]
+    commands = [
+        BotCommand("start", "開始使用"),
+        BotCommand("contact", "聯絡方法"),
+        BotCommand("newcase", "最新個案"),
+        BotCommand("applications", "申請記錄"),
+        BotCommand("matches", "個案配對"),
+        BotCommand("grant_premium", "升級用户"),
+        BotCommand("hide", "屏蔽個案"),
+        BotCommand("unhide", "取消屏蔽"),
+        BotCommand("takedown", "個案下架"),
+        BotCommand("ban", "封鎖用户"),
+    ]
+    await application.bot.set_my_commands(commands)
     await runtime.create_schema()
 
 
