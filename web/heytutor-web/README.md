@@ -54,6 +54,8 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 10. Profile page should have a spot for tutor to upload profile picture, disply their intro, and details. Also it should have a preview of how their infor would look like in the case page and as the main landing card.
 
+11. There should be a search bar in the main page where tutors or students can search for cases by case id or profile id or subjects and key words
+
 ## General design requirements
 
 It should be mobile first and highly responsive. We should add micro interaction and animation as long as it adds life to the web app but doesn't cost performance. It should be SEO friendly.
