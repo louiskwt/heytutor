@@ -15,9 +15,19 @@ START_NEW = "歡迎使用 HeyTutor! 請選擇你的身份。"
 START_BACK = "歡迎回來"
 BANNED = "此帳戶已被停用。"
 UNKNOWN_LINK = "找不到這個連結。"
-NEED_CONTACT = "你未有 Telegram 用戶名稱，請分享電話號碼，方便配對成功後聯絡。"
+NEED_CONTACT = (
+    "配對成功後，對方會看到你的聯絡方式。"
+    "請分享電話號碼，或直接輸入。香港號碼可輸入 8 位數字，其他地區請加上 + 和國家區號。"
+)
+CONTACT_SHARE_BUTTON = "分享電話號碼"
 CONTACT_WRONG_USER = "請分享你自己的電話號碼。"
 CONTACT_SAVED = "已儲存聯絡方式。"
+ASK_WHATSAPP = "這個電話號碼是否可以使用 WhatsApp？"
+ASK_WECHAT = "如有微信帳號，請輸入微信 ID；沒有請按「略過」。"
+INVALID_PHONE = "請輸入有效電話號碼。香港號碼可直接輸入 8 位數字，其他地區請加上 + 和國家區號。"
+CONTACT_CURRENT = "你目前的聯絡方式："
+CONTACT_NONE = "尚未填寫"
+CONTACT_CANCELLED = "已取消更新聯絡方式。"
 
 ROLE_STUDENT = "我是學生／家長"
 ROLE_TUTOR = "我是導師"
@@ -86,7 +96,10 @@ APPLICATION_MISSED_PREMIUM = "此申請已錯過。付費會員仍可接受。"
 APPLICATION_MISSED_FREE = "此申請已錯過。升級付費會員後仍可接受。"
 NO_APPLICATIONS = "目前沒有申請。"
 NO_MATCHES = "目前沒有配對紀錄。"
-CONTACT_LINE = "聯絡方式：{contact}"
+CONTACT_TELEGRAM = "Telegram：@{handle}"
+CONTACT_PHONE = "電話：{phone}"
+CONTACT_PHONE_WHATSAPP = "電話：{phone}（WhatsApp ✅）"
+CONTACT_WECHAT = "微信：{wechat}"
 
 ERROR_GENERIC = "操作未能完成，請稍後再試。"
 ERROR_CODES = {
@@ -110,6 +123,9 @@ ERROR_CODES = {
     "admin_hidden": "此個案已被管理員隱藏。",
     "reason_required": "請提供原因。",
     "phone_required": "請提供電話號碼。",
+    "invalid_phone": INVALID_PHONE,
+    "wechat_required": "請輸入微信帳號，或按「略過」。",
+    "wechat_too_long": "微信帳號不可超過 64 字。",
     "teach_grade_reversed": "任教年級範圍無效。",
 }
 

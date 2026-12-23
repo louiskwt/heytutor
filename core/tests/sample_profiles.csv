@@ -1,0 +1,3 @@
+source_key,kind,gender,grade,education,teach_grade_min,teach_grade_max,subjects,fee_min,fee_max,mode,area,detail_location,lessons_per_week,minutes_per_lesson,start_within_days,languages,no_video,free_trial,remarks
+tutor-1,tutor,男,,大學畢業生,中一,中六,英文|數學(英文卷),200,240,私人小組補習班,觀塘,APM,2,90,7,"粵語,普通話",,是,
+student-1,student,女,中四,,,,英文|數學(英文卷),200,240,上門 1 對 1,觀塘,安泰邨,2,90,7,粵語,是,,

@@ -1,0 +1,22 @@
+[project]
+name = "heytutor-core"
+version = "0.1.0"
+description = "Shared HeyTutor domain models and rules"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.14.0",
+    "aiosqlite>=0.20.0",
+    "greenlet>=3.1.0",
+    "sqlalchemy[asyncio]>=2.0.36",
+]
+
+[project.optional-dependencies]
+postgres = [
+    "asyncpg>=0.30.0",
+    "psycopg[binary]>=3.2.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
