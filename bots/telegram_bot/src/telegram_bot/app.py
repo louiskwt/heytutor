@@ -1,7 +1,5 @@
 import logging
 
-from telegram import BotCommand
-
 from telegram.ext import (
     Application,
     CallbackQueryHandler,
@@ -17,6 +15,7 @@ from telegram_bot.admin import (
     takedown_command,
     unhide_command,
 )
+from telegram_bot.commands import USER_COMMANDS, sync_command_menu
 from telegram_bot.config import Settings, get_settings
 from telegram_bot.contact import contact_command
 from telegram_bot.handlers import (
@@ -62,20 +61,11 @@ def build_application(settings: Settings | None = None) -> Application:
 
 
 async def _post_init(application: Application) -> None:
+    settings: Settings = application.bot_data["settings"]
     runtime: Runtime = application.bot_data["runtime"]
-    commands = [
-        BotCommand("start", "開始使用"),
-        BotCommand("contact", "聯絡方法"),
-        BotCommand("newcase", "最新個案"),
-        BotCommand("applications", "申請記錄"),
-        BotCommand("matches", "個案配對"),
-        BotCommand("grant_premium", "升級用户"),
-        BotCommand("hide", "屏蔽個案"),
-        BotCommand("unhide", "取消屏蔽"),
-        BotCommand("takedown", "個案下架"),
-        BotCommand("ban", "封鎖用户"),
-    ]
-    await application.bot.set_my_commands(commands)
+    await application.bot.set_my_commands(USER_COMMANDS)
+    for admin_id in settings.admin_ids:
+        await sync_command_menu(application.bot, admin_id, is_admin=True)
     await runtime.create_schema()
 
 

@@ -38,6 +38,7 @@ from heytutor_core.users import (
 from telegram_bot import texts
 from telegram_bot.broadcast import publish_case, sync_case_post
 from telegram_bot.cards import render_card
+from telegram_bot.commands import sync_command_menu
 from telegram_bot.config import Settings
 from telegram_bot.keyboards import (
     application_keyboard,
@@ -85,6 +86,8 @@ async def _load_user(session: AsyncSession, update: Update, now: datetime) -> Us
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if update.message is None or update.effective_user is None:
         return
+    user_id = update.effective_user.id
+    await sync_command_menu(context.bot, user_id, is_admin=user_id in _settings(context).admin_ids)
     now = utcnow()
     runtime = _runtime(context)
     async with runtime.session_factory() as session:

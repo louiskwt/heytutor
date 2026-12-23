@@ -2,8 +2,11 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
+from telegram import BotCommandScopeChat
+from telegram.error import BadRequest
 
 from telegram_bot.admin import grant_premium_command
+from telegram_bot.commands import ADMIN_COMMANDS, USER_COMMANDS
 from telegram_bot.config import Settings
 from telegram_bot.handlers import start
 from telegram_bot.runtime import Runtime
@@ -61,6 +64,38 @@ async def test_unknown_deep_link(runtime: Runtime) -> None:
     )
     await start(update, _context(runtime, ["nope"]))
     assert any("連結" in reply for reply in message.replies)
+
+
+def _start_update(user_id: int) -> SimpleNamespace:
+    return SimpleNamespace(
+        message=FakeMessage(),
+        effective_user=SimpleNamespace(id=user_id, username="karl"),
+        callback_query=None,
+    )
+
+
+async def test_start_gives_admin_every_command(runtime: Runtime) -> None:
+    context = _context(runtime)
+    await start(_start_update(99), context)
+    context.bot.set_my_commands.assert_awaited_once_with(
+        USER_COMMANDS + ADMIN_COMMANDS, scope=BotCommandScopeChat(chat_id=99)
+    )
+    context.bot.delete_my_commands.assert_not_awaited()
+
+
+async def test_start_resets_menu_for_non_admin(runtime: Runtime) -> None:
+    context = _context(runtime)
+    await start(_start_update(1), context)
+    context.bot.delete_my_commands.assert_awaited_once_with(scope=BotCommandScopeChat(chat_id=1))
+    context.bot.set_my_commands.assert_not_awaited()
+
+
+async def test_start_replies_when_menu_update_fails(runtime: Runtime) -> None:
+    context = _context(runtime)
+    context.bot.set_my_commands.side_effect = BadRequest("Chat not found")
+    update = _start_update(99)
+    await start(update, context)
+    assert update.message.replies
 
 
 async def test_non_admin_cannot_grant_premium(runtime: Runtime) -> None:
