@@ -71,8 +71,8 @@ async def import_profiles(
                 education=data.education,
                 fee_min=data.fee_min,
                 fee_max=data.fee_max,
-                mode=data.mode,
-                area=data.area,
+                mode=",".join(data.modes),
+                area=",".join(data.areas),
                 detail_location=data.detail_location,
                 lessons_per_week=data.lessons_per_week,
                 minutes_per_lesson=data.minutes_per_lesson,
@@ -146,6 +146,10 @@ async def claim_profile(
     return case
 
 
+def _split_choices(raw: str) -> list[str]:
+    return [part.strip() for part in raw.replace("、", ",").split(",") if part.strip()]
+
+
 def _row_to_input(row: dict[str, str]) -> CaseInput:
     subjects = []
     for part in (row.get("subjects") or "").split("|"):
@@ -164,8 +168,8 @@ def _row_to_input(row: dict[str, str]) -> CaseInput:
         subjects=subjects,
         fee_min=int(row["fee_min"]),
         fee_max=int(row["fee_max"]),
-        mode=row["mode"].strip(),
-        area=row["area"].strip(),
+        modes=_split_choices(row["mode"]),
+        areas=_split_choices(row["area"]),
         detail_location=row["detail_location"].strip(),
         lessons_per_week=int(row["lessons_per_week"]),
         minutes_per_lesson=int(row["minutes_per_lesson"]),

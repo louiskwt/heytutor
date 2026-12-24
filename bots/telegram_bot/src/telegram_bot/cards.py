@@ -20,8 +20,8 @@ def render_card(case: Case, *, include_status: bool = False) -> str:
         lines.append(texts.CARD_TUTOR_FEE.format(value=_fee(case.fee_min, case.fee_max)))
     lines.extend(
         [
-            texts.CARD_MODE.format(value=case.mode),
-            texts.CARD_AREA.format(value=case.area),
+            texts.CARD_MODE.format(value=_joined(case.mode)),
+            texts.CARD_AREA.format(value=_joined(case.area)),
             texts.CARD_DETAIL.format(value=case.detail_location),
             texts.CARD_SCHEDULE.format(value=_schedule(case)),
         ]
@@ -32,6 +32,10 @@ def render_card(case: Case, *, include_status: bool = False) -> str:
     if include_status and case.status != "open":
         lines.append(_status_label(case.status))
     return "\n".join(lines)
+
+
+def _joined(value: str) -> str:
+    return "、".join(item for item in value.split(",") if item)
 
 
 def _subject_label(subject: str, note: str | None) -> str:

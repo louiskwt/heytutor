@@ -35,8 +35,8 @@ class CaseInput:
     subjects: list[SubjectInput]
     fee_min: int
     fee_max: int
-    mode: str
-    area: str
+    modes: list[str]
+    areas: list[str]
     detail_location: str
     lessons_per_week: int
     minutes_per_lesson: int
@@ -98,9 +98,13 @@ def validate_case_input(data: CaseInput) -> None:
             raise DomainError("invalid_subject")
     if data.fee_min <= 0 or data.fee_max <= 0 or data.fee_min > data.fee_max:
         raise DomainError("invalid_fee")
-    if data.mode not in MODES:
+    if not data.modes or any(mode not in MODES for mode in data.modes):
         raise DomainError("invalid_mode")
-    if data.area not in AREAS:
+    if len(set(data.modes)) != len(data.modes):
+        raise DomainError("invalid_mode")
+    if not data.areas or any(area not in AREAS for area in data.areas):
+        raise DomainError("invalid_area")
+    if len(set(data.areas)) != len(data.areas):
         raise DomainError("invalid_area")
     if data.lessons_per_week <= 0 or data.minutes_per_lesson <= 0:
         raise DomainError("invalid_schedule")
@@ -165,8 +169,8 @@ async def create_case(
         education=data.education,
         fee_min=data.fee_min,
         fee_max=data.fee_max,
-        mode=data.mode,
-        area=data.area,
+        mode=",".join(data.modes),
+        area=",".join(data.areas),
         detail_location=data.detail_location.strip(),
         lessons_per_week=data.lessons_per_week,
         minutes_per_lesson=data.minutes_per_lesson,
@@ -216,8 +220,8 @@ async def edit_case(
     case.education = data.education
     case.fee_min = data.fee_min
     case.fee_max = data.fee_max
-    case.mode = data.mode
-    case.area = data.area
+    case.mode = ",".join(data.modes)
+    case.area = ",".join(data.areas)
     case.detail_location = data.detail_location.strip()
     case.lessons_per_week = data.lessons_per_week
     case.minutes_per_lesson = data.minutes_per_lesson

@@ -313,7 +313,14 @@ async def start_form(
 
         if not await ensure_contact(update, context, {"action": "form", "kind": kind}):
             return
-    context.user_data["form"] = {"kind": kind, "subjects": [], "languages": [], "step": "subjects"}
+    context.user_data["form"] = {
+        "kind": kind,
+        "subjects": [],
+        "languages": [],
+        "modes": [],
+        "areas": [],
+        "step": "subjects",
+    }
     await message.reply_text(
         texts.ASK_SUBJECTS,
         reply_markup=multi_keyboard("subject", SUBJECTS, []),
@@ -388,14 +395,39 @@ async def handle_form_callback(update: Update, context: ContextTypes.DEFAULT_TYP
         await query.message.reply_text(texts.ASK_FEE_MIN)
         return
     if data.startswith("mode:"):
-        form["mode"] = data.split(":", 1)[1]
-        form["step"] = "area"
-        await query.message.reply_text(texts.ASK_AREA, reply_markup=choice_keyboard("area", AREAS))
+        value = data.split(":", 1)[1]
+        modes = form.setdefault("modes", [])
+        if value == "done":
+            if not modes:
+                await query.message.reply_text(texts.ERROR_CODES["no_modes"])
+                return
+            form["step"] = "area"
+            await query.message.reply_text(
+                texts.ASK_AREA,
+                reply_markup=multi_keyboard("area", AREAS, form.setdefault("areas", [])),
+            )
+            return
+        if value in modes:
+            modes.remove(value)
+        else:
+            modes.append(value)
+        await query.edit_message_reply_markup(reply_markup=multi_keyboard("mode", MODES, modes))
         return
     if data.startswith("area:"):
-        form["area"] = data.split(":", 1)[1]
-        form["step"] = "detail"
-        await query.message.reply_text(texts.ASK_DETAIL)
+        value = data.split(":", 1)[1]
+        areas = form.setdefault("areas", [])
+        if value == "done":
+            if not areas:
+                await query.message.reply_text(texts.ERROR_CODES["no_areas"])
+                return
+            form["step"] = "detail"
+            await query.message.reply_text(texts.ASK_DETAIL)
+            return
+        if value in areas:
+            areas.remove(value)
+        else:
+            areas.append(value)
+        await query.edit_message_reply_markup(reply_markup=multi_keyboard("area", AREAS, areas))
         return
     if data.startswith("language:"):
         value = data.split(":", 1)[1]
@@ -465,7 +497,8 @@ async def on_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
             form["fee_max"] = number
             form["step"] = "mode"
             await update.message.reply_text(
-                texts.ASK_MODE, reply_markup=choice_keyboard("mode", MODES)
+                texts.ASK_MODE,
+                reply_markup=multi_keyboard("mode", MODES, form.setdefault("modes", [])),
             )
             return
         if step == "lessons":
@@ -546,8 +579,8 @@ def _case_from_form(form: dict):
         teach_grade_max=form.get("teach_grade_max"),
         fee_min=form.get("fee_min", 0),
         fee_max=form.get("fee_max", 0),
-        mode=form.get("mode", ""),
-        area=form.get("area", ""),
+        mode=",".join(form.get("modes", [])),
+        area=",".join(form.get("areas", [])),
         detail_location=form.get("detail_location", ""),
         lessons_per_week=form.get("lessons_per_week", 1),
         minutes_per_lesson=form.get("minutes_per_lesson", 60),
@@ -576,8 +609,8 @@ def _input_from_form(form: dict) -> CaseInput:
         subjects=[SubjectInput(subject, notes.get(subject)) for subject in form["subjects"]],
         fee_min=form["fee_min"],
         fee_max=form["fee_max"],
-        mode=form["mode"],
-        area=form["area"],
+        modes=form["modes"],
+        areas=form["areas"],
         detail_location=form["detail_location"],
         lessons_per_week=form["lessons_per_week"],
         minutes_per_lesson=form["minutes_per_lesson"],

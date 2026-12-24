@@ -45,8 +45,8 @@ ASK_EDUCATION = "請選擇學歷"
 ASK_GENDER = "請選擇性別："
 ASK_FEE_MIN = "請輸入最低時薪（港幣整數）："
 ASK_FEE_MAX = "請輸入最高時薪（港幣整數）："
-ASK_MODE = "請選擇模式："
-ASK_AREA = "請選擇地區："
+ASK_MODE = "請選擇模式，可選多項，完成後按「完成」："
+ASK_AREA = "請選擇地區，可選多項，完成後按「完成」："
 ASK_DETAIL = "請輸入詳細地點，例如屋苑或商場。請勿輸入座數或單位。"
 ASK_LESSONS = "請輸入每星期堂數："
 ASK_MINUTES = "請輸入每堂分鐘，例如 90"
@@ -105,6 +105,8 @@ ERROR_GENERIC = "操作未能完成，請稍後再試。"
 ERROR_CODES = {
     "banned": BANNED,
     "no_subjects": "請至少選擇一個科目。",
+    "no_modes": "請至少選擇一個模式。",
+    "no_areas": "請至少選擇一個地區。",
     "invalid_fee": "學費範圍無效。",
     "contact_in_text": "請勿在內容中留下電話、帳號或連結。",
     "remarks_too_long": "備註不可超過 200 字。",
