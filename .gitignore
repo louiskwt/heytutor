@@ -47,3 +47,7 @@ screenshots/
 
 # Local backups
 .kasefy-backup/
+
+# Supabase CLI local state
+supabase/.temp/
+supabase/.branches/
