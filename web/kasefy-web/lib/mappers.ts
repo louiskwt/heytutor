@@ -54,6 +54,9 @@ export function toCaseRecord(payload: Record<string, unknown>): CaseRecord {
     tutorName: (payload.tutorName as string | undefined) ?? undefined,
     tutorPhoto: photoUrl(payload.tutorPhoto as string | undefined),
     examResults: (payload.examResults as string | undefined) ?? undefined,
+    viewCount: payload.viewCount === undefined ? undefined : Number(payload.viewCount),
+    lifetimeMatchCount:
+      payload.lifetimeMatchCount === undefined ? undefined : Number(payload.lifetimeMatchCount),
     createdAt: String(payload.createdAt ?? ""),
   };
 }
