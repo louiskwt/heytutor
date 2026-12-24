@@ -3,8 +3,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { useMemo, useState } from "react";
-import { useMockStore } from "@/lib/mock-store";
-import { mergeCatalog } from "@/lib/resolve-case";
 import type { CaseRecord, LandingFilters } from "@/lib/types";
 import { filterCases } from "@/lib/search";
 import { COPY } from "@/lib/texts";
@@ -29,13 +27,9 @@ export function LandingFeed({
   });
   const [sheetOpen, setSheetOpen] = useState(false);
   const [matchTarget, setMatchTarget] = useState<CaseRecord | null>(null);
-  const { ownCases } = useMockStore();
   const catalog = useMemo(
-    () =>
-      mergeCatalog(cases, ownCases.filter((item) => item.kind === kind)).filter(
-        (item) => item.status === "open",
-      ),
-    [cases, kind, ownCases],
+    () => cases.filter((item) => item.status === "open"),
+    [cases],
   );
 
   const filtered = useMemo(

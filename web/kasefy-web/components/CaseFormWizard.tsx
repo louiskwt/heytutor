@@ -14,13 +14,15 @@ import {
   MODES,
   SUBJECTS,
 } from "@/lib/choices";
-import { useMockStore } from "@/lib/mock-store";
+import { casePayload, rpcErrorMessage } from "@/lib/mappers";
 import {
   studentCaseSchema,
   tutorCaseSchema,
   type StudentCaseFormValues,
   type TutorCaseFormValues,
 } from "@/lib/schemas";
+import { useSession } from "@/lib/session";
+import { createClient } from "@/utils/supabase/client";
 import { ERROR_CODES } from "@/lib/texts";
 import type { CaseRecord } from "@/lib/types";
 import { AvailabilityPicker } from "./AvailabilityPicker";
@@ -43,7 +45,9 @@ export function CaseFormWizard({
   const router = useRouter();
   const searchParams = useSearchParams();
   const published = !editMode && searchParams.get("done") === "1";
-  const { addOwnCase, updateOwnCase, loggedIn } = useMockStore();
+  const { user } = useSession();
+  const loggedIn = Boolean(user);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const steps = kind === "student" ? studentSteps : tutorSteps;
   const [step, setStep] = useState(0);
   const [returnToReview, setReturnToReview] = useState(false);
@@ -122,16 +126,21 @@ export function CaseFormWizard({
       requestAnimationFrame(() => focusFirstError());
       return;
     }
-    if (kind === "student") {
-      const data = studentForm.getValues();
-      const record = toStudentRecord(data, initial);
-      if (editMode && initial) updateOwnCase(record);
-      else addOwnCase(record);
-    } else {
-      const data = tutorForm.getValues();
-      const record = toTutorRecord(data, initial);
-      if (editMode && initial) updateOwnCase(record);
-      else addOwnCase(record);
+    const supabase = createClient();
+    const payload =
+      kind === "student"
+        ? casePayload({ ...toStudentRecord(studentForm.getValues(), initial), kind: "student" })
+        : casePayload({ ...toTutorRecord(tutorForm.getValues(), initial), kind: "tutor" });
+    const result =
+      editMode && initial
+        ? await supabase.rpc("edit_case", {
+            p_number: `${kind === "student" ? "S" : "T"}${initial.id}`,
+            p_payload: payload,
+          })
+        : await supabase.rpc("create_case", { p_payload: payload });
+    if (result.error) {
+      setSubmitError(rpcErrorMessage(result.error));
+      return;
     }
     router.push(editMode ? "/me" : `/publish/${kind}?done=1`);
   }
@@ -166,6 +175,8 @@ export function CaseFormWizard({
           onEdit={editMode ? undefined : editSection}
         />
       )}
+
+      {submitError && <p className="text-sm text-danger">{submitError}</p>}
 
       <div className="flex gap-2 pb-8">
         {!editMode && step > 0 && (
