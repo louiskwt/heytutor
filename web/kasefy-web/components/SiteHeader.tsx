@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useSyncExternalStore } from "react";
 import { COPY } from "@/lib/texts";
 import { useSession } from "@/lib/session";
 import { createClient } from "@/utils/supabase/client";
@@ -10,7 +11,12 @@ import { Button } from "./ui";
 
 export function SiteHeader({ compact }: { compact?: boolean }) {
   const router = useRouter();
-  const { user } = useSession();
+  const { user, loading } = useSession();
+  const mounted = useSyncExternalStore(
+    () => () => undefined,
+    () => true,
+    () => false,
+  );
 
   async function logout() {
     const supabase = createClient();
@@ -30,7 +36,7 @@ export function SiteHeader({ compact }: { compact?: boolean }) {
           <BrandLockup markSize={compact ? 28 : 36} />
         </Link>
         <div className="flex items-center gap-2">
-          {user ? (
+          {!mounted || loading ? null : user ? (
             <>
               <span className="hidden max-w-[12rem] truncate text-sm text-ink-muted sm:block">
                 {user.email}

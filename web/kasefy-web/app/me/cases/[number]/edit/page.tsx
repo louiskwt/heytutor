@@ -1,9 +1,18 @@
 export const instant = false;
 
+import { Suspense } from "react";
 import { CaseFormWizard } from "@/components/CaseFormWizard";
 import { getMyCase } from "@/lib/data";
 
-export default async function EditCasePage({ params }: { params: Promise<{ number: string }> }) {
+export default function EditCasePage({ params }: { params: Promise<{ number: string }> }) {
+  return (
+    <Suspense fallback={<p className="px-4 py-6 text-sm text-ink-muted">載入中…</p>}>
+      <EditCaseBody params={params} />
+    </Suspense>
+  );
+}
+
+async function EditCaseBody({ params }: { params: Promise<{ number: string }> }) {
   const { number } = await params;
   const record = await getMyCase(number.toUpperCase());
   if (!record) {

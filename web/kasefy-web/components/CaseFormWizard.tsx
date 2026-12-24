@@ -45,7 +45,7 @@ export function CaseFormWizard({
   const router = useRouter();
   const searchParams = useSearchParams();
   const published = !editMode && searchParams.get("done") === "1";
-  const { user } = useSession();
+  const { user, loading } = useSession();
   const loggedIn = Boolean(user);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const steps = kind === "student" ? studentSteps : tutorSteps;
@@ -64,15 +64,14 @@ export function CaseFormWizard({
   const tutorValues = useWatch({ control: tutorForm.control });
 
   useEffect(() => {
-    if (!loggedIn) {
-      const editPath = initial
-        ? `/me/cases/${kind === "student" ? "S" : "T"}${initial.id}/edit`
-        : `/publish/${kind}`;
-      router.push(`/login?return=${encodeURIComponent(editPath)}`);
-    }
-  }, [loggedIn, kind, router, initial]);
+    if (loading || loggedIn) return;
+    const editPath = initial
+      ? `/me/cases/${kind === "student" ? "S" : "T"}${initial.id}/edit`
+      : `/publish/${kind}`;
+    router.push(`/login?return=${encodeURIComponent(editPath)}`);
+  }, [loading, loggedIn, kind, router, initial]);
 
-  if (!loggedIn) {
+  if (loading || !loggedIn) {
     return <p className="px-4 py-6 text-sm text-ink-muted">請先登入…</p>;
   }
 

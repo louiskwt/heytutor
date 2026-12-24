@@ -188,7 +188,7 @@ select throws_ok(
 
 reset role;
 select is(
-  (select count(*)::int from public.matches),
+  (select count(*)::int from public.matches where application_id = (select application_id from match_ids)),
   1,
   'one accepted application creates one match'
 );

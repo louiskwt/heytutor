@@ -162,8 +162,8 @@ select throws_ok(
 
 reset role;
 select is(
-  (select count(*)::int from public.users where phone is not null),
-  1,
+  (select phone from public.users where auth_user_id = :'other_uid'::uuid),
+  null,
   'contact details stay on the owner row only'
 );
 

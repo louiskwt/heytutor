@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { CaseDetailLoader } from "@/components/CaseDetailLoader";
 import { getPublicCase } from "@/lib/data";
 
@@ -30,7 +31,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function CasePage({ params }: Props) {
+export default function CasePage({ params }: Props) {
+  return (
+    <Suspense fallback={<p className="px-4 py-6 text-sm text-ink-muted">載入中…</p>}>
+      <CaseBody params={params} />
+    </Suspense>
+  );
+}
+
+async function CaseBody({ params }: Props) {
   const { number } = await params;
   const title = number.toUpperCase();
   const caseRecord = await getPublicCase(title);

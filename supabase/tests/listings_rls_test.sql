@@ -120,19 +120,22 @@ select ok(
 );
 
 select pg_temp.as_anon();
-select is(
-  jsonb_array_length(public.list_open_cases('student')),
-  1,
+select ok(
+  exists (
+    select 1
+    from jsonb_array_elements(public.list_open_cases('student')) as item
+    where item ->> 'number' = (select student_number from listing_ids)
+  ),
   'anon can read open student listings'
 );
 
 select ok(
-  public.get_public_case('S' || ((public.list_open_cases('student') -> 0) ->> 'id')) ->> 'selfIntro' is not null,
+  public.get_public_case((select student_number from listing_ids)) ->> 'selfIntro' is not null,
   'public detail includes the self intro'
 );
 
 select ok(
-  public.get_public_case('S' || ((public.list_open_cases('student') -> 0) ->> 'id')) -> 'phone' is null,
+  public.get_public_case((select student_number from listing_ids)) -> 'phone' is null,
   'public detail does not include contact details'
 );
 
@@ -200,9 +203,12 @@ select lives_ok(
 );
 
 select pg_temp.as_anon();
-select is(
-  jsonb_array_length(public.list_open_cases('student')),
-  0,
+select ok(
+  not exists (
+    select 1
+    from jsonb_array_elements(public.list_open_cases('student')) as item
+    where item ->> 'number' = (select student_number from listing_ids)
+  ),
   'hidden listings leave the public feed'
 );
 

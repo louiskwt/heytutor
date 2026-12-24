@@ -2,13 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useMockStore } from "@/lib/mock-store";
+import { writeHomeView } from "@/lib/home-view";
 import { COPY } from "@/lib/texts";
 import { cn } from "./ui";
 
 export function ViewSwitch() {
   const pathname = usePathname();
-  const { setLastHomeView } = useMockStore();
   const tutor = pathname.startsWith("/tutors");
 
   return (
@@ -32,7 +31,7 @@ export function ViewSwitch() {
           "relative z-10 min-h-12 px-4 py-3 text-center text-base font-semibold transition-colors",
           !tutor ? "text-white" : "text-ink-muted hover:text-ink",
         )}
-        onClick={() => setLastHomeView("student")}
+        onClick={() => writeHomeView("student")}
       >
         {COPY.viewStudent}
       </Link>
@@ -44,7 +43,7 @@ export function ViewSwitch() {
           "relative z-10 min-h-12 px-4 py-3 text-center text-base font-semibold transition-colors",
           tutor ? "text-white" : "text-ink-muted hover:text-ink",
         )}
-        onClick={() => setLastHomeView("tutor")}
+        onClick={() => writeHomeView("tutor")}
       >
         {COPY.viewTutor}
       </Link>
