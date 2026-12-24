@@ -1,12 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
-import { useMockStore } from "@/lib/mock-store";
+import { useEffect, useMemo, useState } from "react";
 import { caseNumber } from "@/lib/format";
-import type { CaseRecord } from "@/lib/types";
-import { COPY, DEMO_EMAIL } from "@/lib/texts";
+import { rpcErrorMessage, toCaseRecord, toContact, type ProfileRow } from "@/lib/mappers";
 import { contactSchema } from "@/lib/schemas";
+import { useSession } from "@/lib/session";
+import { COPY } from "@/lib/texts";
+import type { CaseRecord } from "@/lib/types";
+import { createClient } from "@/utils/supabase/client";
 import { Button, FieldLabel, TextInput } from "./ui";
 
 type Step = "auth" | "contact" | "pick" | "confirm" | "done";
@@ -19,20 +21,13 @@ export function MatchFlow({
   onClose: () => void;
 }) {
   const router = useRouter();
-  const {
-    loggedIn,
-    login,
-    contact,
-    saveContact,
-    ownCases,
-    sendApplication,
-    pendingReturn,
-    setPendingReturn,
-  } = useMockStore();
-  const [step, setStep] = useState<Step>(loggedIn ? (contact ? "pick" : "contact") : "auth");
-  const [phone, setPhone] = useState(contact?.phone ?? "");
-  const [whatsapp, setWhatsapp] = useState(contact?.phoneIsWhatsapp ?? false);
-  const [wechat, setWechat] = useState(contact?.wechat ?? "");
+  const { user } = useSession();
+  const [ownCases, setOwnCases] = useState<CaseRecord[]>([]);
+  const [step, setStep] = useState<Step>("contact");
+  const currentStep = user ? step : "auth";
+  const [phone, setPhone] = useState("");
+  const [whatsapp, setWhatsapp] = useState(false);
+  const [wechat, setWechat] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [selectedOwnId, setSelectedOwnId] = useState<number | null>(null);
 
@@ -41,16 +36,31 @@ export function MatchFlow({
     () => ownCases.filter((c) => c.kind === neededKind && c.status === "open"),
     [neededKind, ownCases],
   );
-
   const number = caseNumber(target.id, target.kind);
 
+  useEffect(() => {
+    if (!user) return;
+    const supabase = createClient();
+    Promise.all([supabase.rpc("get_my_profile"), supabase.rpc("list_my_cases")]).then(
+      ([profileResult, casesResult]) => {
+        const nextContact = toContact(profileResult.data as ProfileRow | null);
+        setPhone(nextContact?.phone ?? "");
+        setWhatsapp(nextContact?.phoneIsWhatsapp ?? false);
+        setWechat(nextContact?.wechat ?? "");
+        setOwnCases(((casesResult.data as Record<string, unknown>[]) ?? []).map(toCaseRecord));
+        setStep(nextContact ? "pick" : "contact");
+      },
+    );
+  }, [user]);
+
   function goLogin() {
-    setPendingReturn(pendingReturn ?? `/cases/${number}`);
-    router.push(`/login?return=${encodeURIComponent(`/cases/${number}`)}&reason=${encodeURIComponent(`登入後即可向 ${number} 提出配對`)}`);
+    router.push(
+      `/login?return=${encodeURIComponent(`/cases/${number}`)}&reason=${encodeURIComponent(`登入後即可向 ${number} 提出配對`)}`,
+    );
     onClose();
   }
 
-  function saveContactStep() {
+  async function saveContactStep() {
     const parsed = contactSchema.safeParse({
       phone,
       phoneIsWhatsapp: whatsapp,
@@ -60,7 +70,16 @@ export function MatchFlow({
       setError(parsed.error.issues[0]?.message ?? "輸入無效。");
       return;
     }
-    saveContact(parsed.data);
+    const supabase = createClient();
+    const { error: saveError } = await supabase.rpc("update_my_contact", {
+      p_phone: parsed.data.phone,
+      p_phone_is_whatsapp: parsed.data.phoneIsWhatsapp,
+      p_wechat: parsed.data.wechat ?? null,
+    });
+    if (saveError) {
+      setError(rpcErrorMessage(saveError));
+      return;
+    }
     setError(null);
     if (openOwn.length === 0) {
       router.push(`/publish/${neededKind}?return=/cases/${number}`);
@@ -75,10 +94,18 @@ export function MatchFlow({
     setStep("pick");
   }
 
-  function confirmSend() {
-    const ownId = selectedOwnId ?? openOwn[0]?.id;
-    if (!ownId) return;
-    sendApplication(ownId, target.id);
+  async function confirmSend() {
+    const own = ownCases.find((item) => item.id === (selectedOwnId ?? openOwn[0]?.id));
+    if (!own) return;
+    const supabase = createClient();
+    const { error: applyError } = await supabase.rpc("apply_to_case", {
+      p_applicant_number: caseNumber(own.id, own.kind),
+      p_target_number: number,
+    });
+    if (applyError) {
+      setError(rpcErrorMessage(applyError));
+      return;
+    }
     setStep("done");
   }
 
@@ -86,7 +113,7 @@ export function MatchFlow({
     <MotionOverlay onClose={onClose}>
       <MotionPanel>
         <MotionPanelHeader title={`向 ${number} 配對`} onClose={onClose} />
-        {step === "auth" && (
+        {currentStep === "auth" && (
           <MotionStack>
             <p className="text-sm text-ink-muted">登入後即可送出配對申請。</p>
             <Button type="button" onClick={goLogin}>
@@ -94,24 +121,16 @@ export function MatchFlow({
             </Button>
           </MotionStack>
         )}
-        {step === "contact" && (
+        {currentStep === "contact" && (
           <MotionStack>
             <p className="text-sm text-ink-muted">{COPY.needContact}</p>
             <FieldLabel htmlFor="phone">電話號碼</FieldLabel>
             <TextInput id="phone" value={phone} onChange={(e) => setPhone(e.target.value)} />
             <MotionRow className="flex gap-2">
-              <Button
-                type="button"
-                variant={whatsapp ? "primary" : "secondary"}
-                onClick={() => setWhatsapp(true)}
-              >
+              <Button type="button" variant={whatsapp ? "primary" : "secondary"} onClick={() => setWhatsapp(true)}>
                 可用 WhatsApp
               </Button>
-              <Button
-                type="button"
-                variant={!whatsapp ? "primary" : "secondary"}
-                onClick={() => setWhatsapp(false)}
-              >
+              <Button type="button" variant={!whatsapp ? "primary" : "secondary"} onClick={() => setWhatsapp(false)}>
                 不使用
               </Button>
             </MotionRow>
@@ -125,35 +144,48 @@ export function MatchFlow({
             </Button>
           </MotionStack>
         )}
-        {step === "pick" && (
+        {currentStep === "pick" && (
           <MotionStack>
             <p className="text-sm text-ink-muted">請選擇要用來申請的個案。</p>
-            {openOwn.map((c) => (
-              <button
-                key={c.id}
+            {openOwn.length === 0 ? (
+              <Button
                 type="button"
-                className="rounded-lg border border-border bg-surface p-3 text-left hover:border-ink/30"
                 onClick={() => {
-                  setSelectedOwnId(c.id);
-                  setStep("confirm");
+                  router.push(`/publish/${neededKind}?return=/cases/${number}`);
+                  onClose();
                 }}
               >
-                {caseNumber(c.id, c.kind)} — {c.subjects.map((s) => s.subject).join("、")}
-              </button>
-            ))}
+                先刊登{neededKind === "tutor" ? "導師" : "學生"}個案
+              </Button>
+            ) : (
+              openOwn.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  className="rounded-lg border border-border bg-surface p-3 text-left hover:border-ink/30"
+                  onClick={() => {
+                    setSelectedOwnId(c.id);
+                    setStep("confirm");
+                  }}
+                >
+                  {caseNumber(c.id, c.kind)} — {c.subjects.map((s) => s.subject).join("、")}
+                </button>
+              ))
+            )}
           </MotionStack>
         )}
-        {step === "confirm" && (
+        {currentStep === "confirm" && (
           <MotionStack>
             <p className="text-sm">
               確定要向 <strong>{number}</strong> 提出配對？
             </p>
+            {error && <p className="text-sm text-danger">{error}</p>}
             <Button type="button" variant="match" onClick={confirmSend}>
               {COPY.match}
             </Button>
           </MotionStack>
         )}
-        {step === "done" && (
+        {currentStep === "done" && (
           <MotionStack>
             <p className="text-sm text-teal-ink">{COPY.applySent}</p>
             <Button type="button" onClick={onClose}>
@@ -161,24 +193,10 @@ export function MatchFlow({
             </Button>
           </MotionStack>
         )}
-        {loggedIn && step === "auth" && (
-          <Button
-            type="button"
-            className="mt-4"
-            onClick={() => {
-              login(DEMO_EMAIL);
-              setStep(contact ? "pick" : "contact");
-            }}
-          >
-            示範：快速登入
-          </Button>
-        )}
       </MotionPanel>
     </MotionOverlay>
   );
 }
-
-// JSX uses PascalCase helpers above; closers below are plain divs.
 
 function MotionOverlay({
   children,
