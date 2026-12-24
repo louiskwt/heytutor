@@ -3,7 +3,7 @@ import logging
 from telegram import Bot
 from telegram.error import TelegramError
 
-from heytutor_core.models import Case, CaseKind, CaseStatus
+from kasefy_core.models import Case, CaseKind, CaseStatus
 from telegram_bot.cards import render_card
 from telegram_bot.config import Settings
 from telegram_bot.keyboards import match_keyboard

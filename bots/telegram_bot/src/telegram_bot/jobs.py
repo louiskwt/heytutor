@@ -3,10 +3,10 @@ import logging
 from sqlalchemy import select
 from telegram.ext import Application, ContextTypes
 
-from heytutor_core.applications import expire_due_applications
-from heytutor_core.cases import hide_case, mark_posted
-from heytutor_core.inactivity import InactivityThresholds, cases_needing_attention
-from heytutor_core.models import Case, CaseStatus, HiddenReason
+from kasefy_core.applications import expire_due_applications
+from kasefy_core.cases import hide_case, mark_posted
+from kasefy_core.inactivity import InactivityThresholds, cases_needing_attention
+from kasefy_core.models import Case, CaseStatus, HiddenReason
 from telegram_bot import texts
 from telegram_bot.broadcast import publish_case, sync_case_post
 from telegram_bot.cases_lookup import load_case
@@ -39,7 +39,7 @@ async def expire_job(context: ContextTypes.DEFAULT_TYPE) -> None:
                 (application.applicant_user_id, application.recipient_user_id, application.id)
             )
         await session.commit()
-    from heytutor_core.models import User
+    from kasefy_core.models import User
 
     async with runtime.session_factory() as session:
         for applicant_id, recipient_id, _application_id in notices:

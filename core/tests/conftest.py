@@ -5,8 +5,8 @@ from pathlib import Path
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from heytutor_core import models as _models  # noqa: F401
-from heytutor_core.db import Base, make_engine, make_session_factory
+from kasefy_core import models as _models  # noqa: F401
+from kasefy_core.db import Base, make_engine, make_session_factory
 
 
 @pytest.fixture

@@ -8,18 +8,18 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
-    "heytutor-core",
+    "kasefy-core",
     "pydantic-settings>=2.15.0",
     "python-telegram-bot[job-queue]>=22.8",
 ]
 
 [tool.uv.sources]
-heytutor-core = { workspace = true }
+kasefy-core = { workspace = true }
 
 [project.scripts]
 telegram-bot = "telegram_bot:main"
-heytutor-seed = "telegram_bot.cli:seed_main"
-heytutor-import = "telegram_bot.cli:import_main"
+kasefy-seed = "telegram_bot.cli:seed_main"
+kasefy-import = "telegram_bot.cli:import_main"
 
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]

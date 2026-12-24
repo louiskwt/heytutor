@@ -2,8 +2,8 @@ import argparse
 import asyncio
 from pathlib import Path
 
-from heytutor_core.importer import import_profiles
-from heytutor_core.seed import seed_development_cases
+from kasefy_core.importer import import_profiles
+from kasefy_core.seed import seed_development_cases
 from telegram_bot.config import get_settings
 from telegram_bot.runtime import Runtime, utcnow
 

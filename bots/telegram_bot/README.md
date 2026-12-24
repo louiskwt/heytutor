@@ -1,4 +1,4 @@
-# TG Bot for HeyTutor
+# TG Bot for Kasefy
 
 The bot handles case broadcasting, user management, profile updates and matches.
 
@@ -32,11 +32,11 @@ The bot must be an admin of both channels so it can post and edit.
 ## Data tools
 
 ```bash
-uv run heytutor-seed
-uv run heytutor-import core/tests/sample_profiles.csv
+uv run kasefy-seed
+uv run kasefy-import core/tests/sample_profiles.csv
 ```
 
-`heytutor-seed` creates 100 fictional cases for development and refuses to run when `ENVIRONMENT=production`. Seed cases are not posted to the channels. Import creates claim links for real people. Each person opens the link, checks the card, and the case is published only after that.
+`kasefy-seed` creates 100 fictional cases for development and refuses to run when `ENVIRONMENT=production`. Seed cases are not posted to the channels. Import creates claim links for real people. Each person opens the link, checks the card, and the case is published only after that.
 
 ## Checks
 

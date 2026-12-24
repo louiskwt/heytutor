@@ -3,9 +3,9 @@ from datetime import timedelta
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from helpers import NOW, make_student_case, make_user
-from heytutor_core.cases import hide_case
-from heytutor_core.inactivity import InactivityThresholds, decide_case
-from heytutor_core.models import CaseStatus, HiddenReason
+from kasefy_core.cases import hide_case
+from kasefy_core.inactivity import InactivityThresholds, decide_case
+from kasefy_core.models import CaseStatus, HiddenReason
 
 
 async def test_prompt_at_exactly_fourteen_days(session: AsyncSession) -> None:

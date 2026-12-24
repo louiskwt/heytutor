@@ -1,7 +1,7 @@
 from datetime import UTC, datetime
 
-from heytutor_core.choices import AREAS, EDUCATIONS, GENDERS, GRADES, LANGUAGES, MODES, SUBJECTS
-from heytutor_core.models import Case, CaseSubject
+from kasefy_core.choices import AREAS, EDUCATIONS, GENDERS, GRADES, LANGUAGES, MODES, SUBJECTS
+from kasefy_core.models import Case, CaseSubject
 from telegram_bot.cards import render_card
 from telegram_bot.texts import (
     AREA_LABELS,

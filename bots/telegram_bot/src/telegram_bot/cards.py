@@ -1,5 +1,5 @@
-from heytutor_core.cases import case_number
-from heytutor_core.models import Case, CaseKind
+from kasefy_core.cases import case_number
+from kasefy_core.models import Case, CaseKind
 from telegram_bot import texts
 
 

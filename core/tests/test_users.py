@@ -4,8 +4,8 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from helpers import NOW, make_user
-from heytutor_core.errors import DomainError
-from heytutor_core.users import (
+from kasefy_core.errors import DomainError
+from kasefy_core.users import (
     grant_premium,
     has_contact,
     is_premium,

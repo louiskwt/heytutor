@@ -2,9 +2,9 @@ from datetime import UTC, datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from heytutor_core.cases import CaseInput, SubjectInput, create_case
-from heytutor_core.models import Case, User
-from heytutor_core.users import register_user
+from kasefy_core.cases import CaseInput, SubjectInput, create_case
+from kasefy_core.models import Case, User
+from kasefy_core.users import register_user
 
 NOW = datetime(2026, 12, 22, 12, 0, tzinfo=UTC)
 

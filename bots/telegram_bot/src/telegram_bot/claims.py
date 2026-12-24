@@ -2,10 +2,10 @@ from sqlalchemy import select
 from telegram import Update
 from telegram.ext import ContextTypes
 
-from heytutor_core.cases import get_case, mark_posted
-from heytutor_core.errors import DomainError
-from heytutor_core.importer import claim_profile
-from heytutor_core.models import Claim
+from kasefy_core.cases import get_case, mark_posted
+from kasefy_core.errors import DomainError
+from kasefy_core.importer import claim_profile
+from kasefy_core.models import Claim
 from telegram_bot import texts
 from telegram_bot.broadcast import publish_case
 from telegram_bot.cards import render_card

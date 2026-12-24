@@ -1,9 +1,9 @@
 from telegram import Update
 from telegram.ext import ContextTypes
 
-from heytutor_core.errors import DomainError
-from heytutor_core.models import User
-from heytutor_core.users import has_contact, set_phone, set_wechat, set_whatsapp
+from kasefy_core.errors import DomainError
+from kasefy_core.models import User
+from kasefy_core.users import has_contact, set_phone, set_wechat, set_whatsapp
 from telegram_bot import texts
 from telegram_bot.handlers import _load_user, _runtime, error_text
 from telegram_bot.keyboards import (

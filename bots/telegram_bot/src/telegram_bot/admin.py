@@ -3,10 +3,10 @@ import contextlib
 from telegram import Update
 from telegram.ext import ContextTypes
 
-from heytutor_core.cases import get_case, hide_case, remove_case, restore_case
-from heytutor_core.errors import DomainError
-from heytutor_core.models import HiddenReason, User
-from heytutor_core.users import ban_user, get_user_by_telegram_id, grant_premium
+from kasefy_core.cases import get_case, hide_case, remove_case, restore_case
+from kasefy_core.errors import DomainError
+from kasefy_core.models import HiddenReason, User
+from kasefy_core.users import ban_user, get_user_by_telegram_id, grant_premium
 from telegram_bot import texts
 from telegram_bot.broadcast import sync_case_post
 from telegram_bot.handlers import _load_user, _runtime, _settings, error_text

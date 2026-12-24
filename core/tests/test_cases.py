@@ -9,15 +9,15 @@ from helpers import (
     student_input,
     tutor_input,
 )
-from heytutor_core.cases import (
+from kasefy_core.cases import (
     close_case,
     create_case,
     edit_case,
     hide_case,
     restore_case,
 )
-from heytutor_core.errors import DomainError
-from heytutor_core.models import CaseStatus, HiddenReason
+from kasefy_core.errors import DomainError
+from kasefy_core.models import CaseStatus, HiddenReason
 
 
 async def test_create_rejects_missing_subjects(session: AsyncSession) -> None:

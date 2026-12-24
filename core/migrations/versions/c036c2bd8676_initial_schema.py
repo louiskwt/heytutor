@@ -11,7 +11,7 @@ from collections.abc import Sequence
 import sqlalchemy as sa
 from alembic import op
 
-import heytutor_core.db
+import kasefy_core.db
 
 revision: str = "c036c2bd8676"
 down_revision: str | None = None
@@ -27,11 +27,11 @@ def upgrade() -> None:
         sa.Column("telegram_id", sa.BigInteger(), nullable=False),
         sa.Column("username", sa.String(length=64), nullable=True),
         sa.Column("phone", sa.String(length=32), nullable=True),
-        sa.Column("premium_until", heytutor_core.db.UTCDateTime(length=40), nullable=True),
+        sa.Column("premium_until", kasefy_core.db.UTCDateTime(length=40), nullable=True),
         sa.Column("is_banned", sa.Boolean(), nullable=False),
-        sa.Column("last_active_at", heytutor_core.db.UTCDateTime(length=40), nullable=True),
+        sa.Column("last_active_at", kasefy_core.db.UTCDateTime(length=40), nullable=True),
         sa.Column("consecutive_misses", sa.Integer(), nullable=False),
-        sa.Column("created_at", heytutor_core.db.UTCDateTime(length=40), nullable=False),
+        sa.Column("created_at", kasefy_core.db.UTCDateTime(length=40), nullable=False),
         sa.PrimaryKeyConstraint("id"),
         sa.UniqueConstraint("telegram_id"),
     )
@@ -62,10 +62,10 @@ def upgrade() -> None:
         sa.Column("hidden_note", sa.String(length=200), nullable=True),
         sa.Column("channel_id", sa.String(length=64), nullable=True),
         sa.Column("message_id", sa.Integer(), nullable=True),
-        sa.Column("inactivity_prompted_at", heytutor_core.db.UTCDateTime(length=40), nullable=True),
+        sa.Column("inactivity_prompted_at", kasefy_core.db.UTCDateTime(length=40), nullable=True),
         sa.Column("is_seed", sa.Boolean(), nullable=False),
-        sa.Column("created_at", heytutor_core.db.UTCDateTime(length=40), nullable=False),
-        sa.Column("updated_at", heytutor_core.db.UTCDateTime(length=40), nullable=False),
+        sa.Column("created_at", kasefy_core.db.UTCDateTime(length=40), nullable=False),
+        sa.Column("updated_at", kasefy_core.db.UTCDateTime(length=40), nullable=False),
         sa.CheckConstraint(
             "(kind = 'student' AND grade IS NOT NULL AND education IS NULL AND teach_grade_min IS NULL AND teach_grade_max IS NULL) OR (kind = 'tutor' AND grade IS NULL AND education IS NOT NULL AND teach_grade_min IS NOT NULL AND teach_grade_max IS NOT NULL)",
             name="ck_cases_kind_fields",
@@ -107,9 +107,9 @@ def upgrade() -> None:
         sa.Column("student_case_id", sa.Integer(), nullable=False),
         sa.Column("tutor_user_id", sa.Integer(), nullable=False),
         sa.Column("status", sa.String(length=16), nullable=False),
-        sa.Column("created_at", heytutor_core.db.UTCDateTime(length=40), nullable=False),
-        sa.Column("expires_at", heytutor_core.db.UTCDateTime(length=40), nullable=False),
-        sa.Column("responded_at", heytutor_core.db.UTCDateTime(length=40), nullable=True),
+        sa.Column("created_at", kasefy_core.db.UTCDateTime(length=40), nullable=False),
+        sa.Column("expires_at", kasefy_core.db.UTCDateTime(length=40), nullable=False),
+        sa.Column("responded_at", kasefy_core.db.UTCDateTime(length=40), nullable=True),
         sa.Column("expiry_notified", sa.Boolean(), nullable=False),
         sa.CheckConstraint(
             "status IN ('pending', 'accepted', 'declined', 'withdrawn', 'missed', 'closed')",
@@ -169,8 +169,8 @@ def upgrade() -> None:
         sa.Column("id", sa.Integer(), nullable=False),
         sa.Column("token", sa.String(length=64), nullable=False),
         sa.Column("case_id", sa.Integer(), nullable=False),
-        sa.Column("expires_at", heytutor_core.db.UTCDateTime(length=40), nullable=False),
-        sa.Column("claimed_at", heytutor_core.db.UTCDateTime(length=40), nullable=True),
+        sa.Column("expires_at", kasefy_core.db.UTCDateTime(length=40), nullable=False),
+        sa.Column("claimed_at", kasefy_core.db.UTCDateTime(length=40), nullable=True),
         sa.Column("claimed_by_user_id", sa.Integer(), nullable=True),
         sa.Column("source_key", sa.String(length=128), nullable=False),
         sa.Column("payload", sa.Text(), nullable=False),
@@ -195,7 +195,7 @@ def upgrade() -> None:
         sa.Column("tutor_case_id", sa.Integer(), nullable=False),
         sa.Column("student_user_id", sa.Integer(), nullable=False),
         sa.Column("tutor_user_id", sa.Integer(), nullable=False),
-        sa.Column("created_at", heytutor_core.db.UTCDateTime(length=40), nullable=False),
+        sa.Column("created_at", kasefy_core.db.UTCDateTime(length=40), nullable=False),
         sa.ForeignKeyConstraint(
             ["application_id"],
             ["applications.id"],

@@ -4,9 +4,9 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from helpers import NOW, make_user
-from heytutor_core.errors import DomainError
-from heytutor_core.importer import claim_profile, import_profiles
-from heytutor_core.seed import seed_development_cases
+from kasefy_core.errors import DomainError
+from kasefy_core.importer import claim_profile, import_profiles
+from kasefy_core.seed import seed_development_cases
 
 SAMPLE = """source_key,kind,gender,grade,education,teach_grade_min,teach_grade_max,subjects,fee_min,fee_max,mode,area,detail_location,lessons_per_week,minutes_per_lesson,start_within_days,languages,no_video,free_trial,remarks
 t1,tutor,男,,大學畢業生,中一,中六,英文|數學(英文卷),200,240,私人小組補習班,觀塘,APM,2,90,7,"粵語,普通話",,是,

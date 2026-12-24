@@ -5,8 +5,8 @@ from alembic import command
 from alembic.config import Config
 from sqlalchemy import create_engine, inspect
 
-from heytutor_core import models as _models  # noqa: F401
-from heytutor_core.db import Base
+from kasefy_core import models as _models  # noqa: F401
+from kasefy_core.db import Base
 
 CORE_DIR = Path(__file__).resolve().parents[1]
 

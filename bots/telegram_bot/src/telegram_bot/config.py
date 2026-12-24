@@ -17,7 +17,7 @@ class Settings(BaseSettings):
 
     tg_bot_token: str = Field(min_length=1)
     admin_ids: Annotated[list[int], NoDecode]
-    database_url: str = "sqlite+aiosqlite:///./heytutor.db"
+    database_url: str = "sqlite+aiosqlite:///./kasefy.db"
     student_cases_channel_id: str = ""
     tutor_cases_channel_id: str = ""
     bot_username: str = ""

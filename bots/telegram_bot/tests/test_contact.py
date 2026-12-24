@@ -4,10 +4,10 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from heytutor_core.applications import apply_to_case
-from heytutor_core.cases import create_case
-from heytutor_core.models import Claim, User
-from heytutor_core.users import register_user, set_phone, set_wechat, set_whatsapp
+from kasefy_core.applications import apply_to_case
+from kasefy_core.cases import create_case
+from kasefy_core.models import Claim, User
+from kasefy_core.users import register_user, set_phone, set_wechat, set_whatsapp
 from telegram_bot.claims import confirm_claim
 from telegram_bot.contact import contact_command, format_contact_block
 from telegram_bot.handlers import (
@@ -22,7 +22,7 @@ from telegram_bot.handlers import (
 from telegram_bot.runtime import Runtime
 from telegram_bot.texts import APPLICATION_ACCEPTED, ASK_WECHAT, ASK_WHATSAPP, NEED_CONTACT
 
-NOW = datetime(2026, 12, 23, 4, 0, tzinfo=UTC)
+NOW = datetime.now(UTC)
 
 
 class FakeMessage:
@@ -186,7 +186,7 @@ async def test_typed_and_shared_phones_are_saved(runtime: Runtime) -> None:
     await start_form(_update(message, 2003, "karl"), context, "tutor")
     await _complete_contact(runtime, context, 2003, "karl", phone="9123 4567")
     async with runtime.session_factory() as session:
-        from heytutor_core.users import get_user_by_telegram_id
+        from kasefy_core.users import get_user_by_telegram_id
 
         user = await get_user_by_telegram_id(session, 2003)
         assert user is not None
@@ -207,7 +207,7 @@ async def test_typed_and_shared_phones_are_saved(runtime: Runtime) -> None:
         shared=True,
     )
     async with runtime.session_factory() as session:
-        from heytutor_core.users import get_user_by_telegram_id
+        from kasefy_core.users import get_user_by_telegram_id
 
         user = await get_user_by_telegram_id(session, 2004)
         assert user is not None
@@ -294,7 +294,7 @@ async def test_accept_pauses_then_sends_one_contact_message_each_side(
 async def test_claim_pauses_until_contact_is_saved(runtime: Runtime) -> None:
     async with runtime.session_factory() as session:
         from helpers import student_input
-        from heytutor_core.models import Case, CaseStatus, CaseSubject
+        from kasefy_core.models import Case, CaseStatus, CaseSubject
 
         case = Case(
             owner_id=None,
@@ -364,7 +364,7 @@ async def test_matches_show_contact_block(runtime: Runtime) -> None:
             target_case=student_case,
             now=NOW,
         )
-        from heytutor_core.applications import accept_application
+        from kasefy_core.applications import accept_application
 
         await accept_application(session, application=result.application, actor=student, now=NOW)
         await session.commit()

@@ -5,8 +5,8 @@ from alembic import context
 from sqlalchemy import engine_from_config, pool
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
-from heytutor_core import models as _models  # noqa: F401
-from heytutor_core.db import Base
+from kasefy_core import models as _models  # noqa: F401
+from kasefy_core.db import Base
 
 config = context.config
 if config.config_file_name is not None:

@@ -8,7 +8,7 @@ resolution-markers = [
 
 [manifest]
 members = [
-    "heytutor-core",
+    "kasefy-core",
     "telegram-bot",
 ]
 
@@ -233,34 +233,6 @@ wheels = [
 ]
 
 [[package]]
-name = "heytutor-core"
-version = "0.1.0"
-source = { editable = "core" }
-dependencies = [
-    { name = "aiosqlite" },
-    { name = "alembic" },
-    { name = "greenlet" },
-    { name = "sqlalchemy", extra = ["asyncio"] },
-]
-
-[package.optional-dependencies]
-postgres = [
-    { name = "asyncpg" },
-    { name = "psycopg", extra = ["binary"] },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "aiosqlite", specifier = ">=0.20.0" },
-    { name = "alembic", specifier = ">=1.14.0" },
-    { name = "asyncpg", marker = "extra == 'postgres'", specifier = ">=0.30.0" },
-    { name = "greenlet", specifier = ">=3.1.0" },
-    { name = "psycopg", extras = ["binary"], marker = "extra == 'postgres'", specifier = ">=3.2.0" },
-    { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.0.36" },
-]
-provides-extras = ["postgres"]
-
-[[package]]
 name = "httpcore"
 version = "1.0.9"
 source = { registry = "https://pypi.org/simple" }
@@ -305,6 +277,34 @@ sdist = { url = "https://files.pythonhosted.org/packages/01/e1/2069291243c926a2f
 wheels = [
     { url = "https://files.pythonhosted.org/packages/56/43/4ca9e49d27a1fcf6bece6f6aec0ea46bb9112489b93d4b688fb415457bdb/iniconfig-2.3.1-py3-none-any.whl", hash = "sha256:9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7", size = 7552, upload-time = "2026-10-06T22:48:36.959Z" },
 ]
+
+[[package]]
+name = "kasefy-core"
+version = "0.1.0"
+source = { editable = "core" }
+dependencies = [
+    { name = "aiosqlite" },
+    { name = "alembic" },
+    { name = "greenlet" },
+    { name = "sqlalchemy", extra = ["asyncio"] },
+]
+
+[package.optional-dependencies]
+postgres = [
+    { name = "asyncpg" },
+    { name = "psycopg", extra = ["binary"] },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "aiosqlite", specifier = ">=0.20.0" },
+    { name = "alembic", specifier = ">=1.14.0" },
+    { name = "asyncpg", marker = "extra == 'postgres'", specifier = ">=0.30.0" },
+    { name = "greenlet", specifier = ">=3.1.0" },
+    { name = "psycopg", extras = ["binary"], marker = "extra == 'postgres'", specifier = ">=3.2.0" },
+    { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.0.36" },
+]
+provides-extras = ["postgres"]
 
 [[package]]
 name = "mako"
@@ -829,14 +829,14 @@ name = "telegram-bot"
 version = "0.1.0"
 source = { editable = "bots/telegram_bot" }
 dependencies = [
-    { name = "heytutor-core" },
+    { name = "kasefy-core" },
     { name = "pydantic-settings" },
     { name = "python-telegram-bot", extra = ["job-queue"] },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "heytutor-core", editable = "core" },
+    { name = "kasefy-core", editable = "core" },
     { name = "pydantic-settings", specifier = ">=2.15.0" },
     { name = "python-telegram-bot", extras = ["job-queue"], specifier = ">=22.8" },
 ]

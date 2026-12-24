@@ -1,5 +1,5 @@
-import heytutor_core
+import kasefy_core
 
 
 def test_core_package_imports() -> None:
-    assert heytutor_core.__doc__
+    assert kasefy_core.__doc__

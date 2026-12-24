@@ -6,7 +6,7 @@ from sqlalchemy import Column, ForeignKeyConstraint, Integer, MetaData, Table, s
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from heytutor_core.db import UTCDateTime, make_engine
+from kasefy_core.db import UTCDateTime, make_engine
 
 
 async def test_sqlite_foreign_keys_are_enforced(tmp_path: Path) -> None:

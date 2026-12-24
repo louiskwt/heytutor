@@ -1,6 +1,6 @@
 """Traditional Chinese copy."""
 
-from heytutor_core.choices import AREAS, EDUCATIONS, GENDERS, GRADES, LANGUAGES, MODES, SUBJECTS
+from kasefy_core.choices import AREAS, EDUCATIONS, GENDERS, GRADES, LANGUAGES, MODES, SUBJECTS
 
 # Choice labels match stored values. Every stored choice must appear here.
 GRADE_LABELS = {value: value for value in GRADES}

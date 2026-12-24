@@ -4,7 +4,7 @@ import pytest
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from heytutor_core.models import Application, Case, CaseSubject, Match, User
+from kasefy_core.models import Application, Case, CaseSubject, Match, User
 
 NOW = datetime(2026, 12, 22, 12, 0, tzinfo=UTC)
 

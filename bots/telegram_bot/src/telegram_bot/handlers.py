@@ -5,7 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from telegram import Update
 from telegram.ext import ContextTypes
 
-from heytutor_core.applications import (
+from kasefy_core.applications import (
     accept_application,
     apply_to_case,
     decline_application,
@@ -14,7 +14,7 @@ from heytutor_core.applications import (
     list_matches_for_user,
     withdraw_application,
 )
-from heytutor_core.cases import (
+from kasefy_core.cases import (
     CaseInput,
     SubjectInput,
     close_case,
@@ -26,10 +26,10 @@ from heytutor_core.cases import (
     mark_posted,
     restore_case,
 )
-from heytutor_core.choices import AREAS, EDUCATIONS, GENDERS, GRADES, LANGUAGES, MODES, SUBJECTS
-from heytutor_core.errors import DomainError
-from heytutor_core.models import ApplicationStatus, CaseKind, CaseStatus, HiddenReason, User
-from heytutor_core.users import (
+from kasefy_core.choices import AREAS, EDUCATIONS, GENDERS, GRADES, LANGUAGES, MODES, SUBJECTS
+from kasefy_core.errors import DomainError
+from kasefy_core.models import ApplicationStatus, CaseKind, CaseStatus, HiddenReason, User
+from kasefy_core.users import (
     get_user_by_telegram_id,
     is_premium,
     register_user,
@@ -567,7 +567,7 @@ async def _show_preview(message, form: dict) -> None:
 
 
 def _case_from_form(form: dict):
-    from heytutor_core.models import Case, CaseSubject
+    from kasefy_core.models import Case, CaseSubject
 
     case = Case(
         id=0,
@@ -647,7 +647,7 @@ async def publish_form(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
                 existing = await get_case(session, int(edit_id))
                 if existing is None:
                     raise DomainError("case_unavailable")
-                from heytutor_core.cases import edit_case
+                from kasefy_core.cases import edit_case
 
                 case = await edit_case(session, user, existing, _input_from_form(form), now)
             else:
@@ -751,7 +751,7 @@ async def handle_application_action(
     now = utcnow()
     async with _runtime(context).session_factory() as session:
         user = await _load_user(session, update, now)
-        from heytutor_core.applications import get_application
+        from kasefy_core.applications import get_application
 
         application = await get_application(session, int(raw_id))
         if user is None or application is None:
@@ -905,7 +905,7 @@ async def _accept_and_share(
     settings = _settings(context)
     async with _runtime(context).session_factory() as session:
         user = await _load_user(session, update, now)
-        from heytutor_core.applications import get_application
+        from kasefy_core.applications import get_application
 
         application = await get_application(session, int(resume["application_id"]))
         if user is None or application is None:

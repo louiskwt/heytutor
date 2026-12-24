@@ -4,17 +4,17 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from helpers import NOW, make_student_case, make_tutor_case, make_user
-from heytutor_core.applications import (
+from kasefy_core.applications import (
     accept_application,
     apply_to_case,
     decline_application,
     expire_due_applications,
     withdraw_application,
 )
-from heytutor_core.cases import close_case, get_case, hide_case
-from heytutor_core.errors import DomainError
-from heytutor_core.models import ApplicationStatus, CaseStatus, HiddenReason
-from heytutor_core.users import grant_premium
+from kasefy_core.cases import close_case, get_case, hide_case
+from kasefy_core.errors import DomainError
+from kasefy_core.models import ApplicationStatus, CaseStatus, HiddenReason
+from kasefy_core.users import grant_premium
 
 
 async def _pair(session: AsyncSession):

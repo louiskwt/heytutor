@@ -1,7 +1,7 @@
 [project]
-name = "heytutor-core"
+name = "kasefy-core"
 version = "0.1.0"
-description = "Shared HeyTutor domain models and rules"
+description = "Shared Kasefy domain models and rules"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
