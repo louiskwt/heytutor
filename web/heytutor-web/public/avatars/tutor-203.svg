@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="導師頭像">
+  <rect width="96" height="96" rx="12" fill="#d8dee6"/>
+  <circle cx="48" cy="38" r="18" fill="#9aa5b4"/>
+  <ellipse cx="48" cy="78" rx="28" ry="22" fill="#9aa5b4"/>
+</svg>
