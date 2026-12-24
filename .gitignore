@@ -37,3 +37,13 @@ htmlcov/
 .DS_Store
 .vscode/
 .idea/
+
+# Package manager store
+.pnpm-store/
+
+# Screenshots & local design-review output
+.impeccable/review/
+screenshots/
+
+# Local backups
+.kasefy-backup/
