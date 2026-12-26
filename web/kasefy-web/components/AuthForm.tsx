@@ -3,51 +3,75 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { useMockStore } from "@/lib/mock-store";
-import { COPY, DEMO_EMAIL, ERROR_CODES } from "@/lib/texts";
+import { authErrorMessage } from "@/lib/auth-errors";
 import { loginSchema } from "@/lib/schemas";
+import { safeReturnPath } from "@/lib/safe-return";
+import { siteUrl } from "@/lib/site-url";
+import { COPY } from "@/lib/texts";
+import { createClient } from "@/utils/supabase/client";
 import { BrandLockup } from "./BrandLockup";
 import { Button, FieldLabel, TextInput } from "./ui";
 
 export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const router = useRouter();
   const params = useSearchParams();
-  const { login, setAuthError, authError } = useMockStore();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
 
-  const returnTo = params.get("return") ?? "/";
+  const returnTo = safeReturnPath(params.get("return"));
   const reason = params.get("reason");
-  const demoState = params.get("state");
+  const googleEnabled = process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === "true";
 
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
     const parsed = loginSchema.safeParse({ email, password });
     if (!parsed.success) {
       setMessage(parsed.error.issues[0]?.message ?? "輸入無效。");
       return;
     }
-    if (demoState === "bad_creds") {
-      setMessage(ERROR_CODES.invalid_credentials);
-      return;
-    }
-    if (demoState === "unconfirmed") {
-      setMessage(ERROR_CODES.email_not_confirmed);
-      return;
-    }
-    if (demoState === "suspended") {
-      setMessage(ERROR_CODES.account_suspended);
-      return;
-    }
-    login(parsed.data.email);
-    setAuthError(null);
+    setPending(true);
+    const supabase = createClient();
     if (mode === "signup") {
+      const { error } = await supabase.auth.signUp({
+        email: parsed.data.email,
+        password: parsed.data.password,
+        options: {
+          emailRedirectTo: `${siteUrl()}/auth/callback?next=${encodeURIComponent(returnTo)}`,
+        },
+      });
+      setPending(false);
+      if (error) {
+        setMessage(authErrorMessage(error.message));
+        return;
+      }
       router.push(`/check-email?return=${encodeURIComponent(returnTo)}`);
       return;
     }
+
+    const { error } = await supabase.auth.signInWithPassword({
+      email: parsed.data.email,
+      password: parsed.data.password,
+    });
+    setPending(false);
+    if (error) {
+      setMessage(authErrorMessage(error.message));
+      return;
+    }
     router.push(returnTo);
+    router.refresh();
+  }
+
+  async function google() {
+    const supabase = createClient();
+    await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${siteUrl()}/auth/callback?next=${encodeURIComponent(returnTo)}`,
+      },
+    });
   }
 
   return (
@@ -63,22 +87,18 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         </div>
         <h1 className="text-2xl font-semibold text-ink">{mode === "login" ? COPY.login : COPY.signup}</h1>
       </div>
-      <Button
-        type="button"
-        variant="secondary"
-        className="w-full"
-        onClick={() => {
-          login(email || DEMO_EMAIL);
-          router.push(returnTo);
-        }}
-      >
-        {COPY.google}
-      </Button>
-      <div className="flex items-center gap-3 text-xs text-ink-muted">
-        <span className="h-px flex-1 bg-border" />
-        {COPY.orEmail}
-        <span className="h-px flex-1 bg-border" />
-      </div>
+      {googleEnabled && (
+        <>
+          <Button type="button" variant="secondary" className="w-full" onClick={google}>
+            {COPY.google}
+          </Button>
+          <div className="flex items-center gap-3 text-xs text-ink-muted">
+            <span className="h-px flex-1 bg-border" />
+            {COPY.orEmail}
+            <span className="h-px flex-1 bg-border" />
+          </div>
+        </>
+      )}
       <form className="space-y-4" onSubmit={submit}>
         <div>
           <FieldLabel htmlFor="email">{COPY.email}</FieldLabel>
@@ -117,10 +137,8 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
             {COPY.forgotPassword}
           </Link>
         )}
-        {(message || authError) && (
-          <p className="text-sm text-danger">{message ?? authError}</p>
-        )}
-        <Button type="submit" className="w-full">
+        {message && <p className="text-sm text-danger">{message}</p>}
+        <Button type="submit" className="w-full" disabled={pending}>
           {mode === "login" ? COPY.login : COPY.signup}
         </Button>
       </form>

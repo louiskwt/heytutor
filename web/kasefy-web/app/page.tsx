@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { LandingFeed } from "@/components/LandingFeed";
-import { getOpenCases } from "@/lib/sample-data";
+import { listOpenCases } from "@/lib/data";
 import { COPY } from "@/lib/texts";
+
+export const instant = false;
 
 export const metadata: Metadata = {
   title: {
@@ -11,6 +14,14 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
-  const cases = getOpenCases("student");
+  return (
+    <Suspense fallback={<p className="px-4 py-6 text-sm text-ink-muted">載入中…</p>}>
+      <StudentFeed />
+    </Suspense>
+  );
+}
+
+async function StudentFeed() {
+  const cases = await listOpenCases("student");
   return <LandingFeed kind="student" cases={cases} />;
 }

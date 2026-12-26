@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { safeReturnPath } from "@/lib/safe-return";
 import { COPY } from "@/lib/texts";
 
 export default function CheckEmailPage({
@@ -20,9 +21,7 @@ async function CheckEmailBody({
   searchParams: Promise<{ return?: string }>;
 }) {
   const { return: returnTo } = await searchParams;
-  const loginHref = returnTo
-    ? `/login?return=${encodeURIComponent(returnTo)}`
-    : "/login";
+  const loginHref = `/login?return=${encodeURIComponent(safeReturnPath(returnTo))}`;
   return (
     <div className="mx-auto max-w-sm space-y-4 px-4 py-12 text-center">
       <h1 className="text-2xl font-semibold text-ink">{COPY.checkEmailTitle}</h1>

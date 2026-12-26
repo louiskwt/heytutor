@@ -55,6 +55,8 @@ export type CaseRecord = {
   tutorName?: string;
   tutorPhoto?: string;
   examResults?: string;
+  viewCount?: number;
+  lifetimeMatchCount?: number;
   createdAt: string;
 };
 

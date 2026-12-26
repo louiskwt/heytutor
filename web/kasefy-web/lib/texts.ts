@@ -1,5 +1,3 @@
-export const DEMO_EMAIL = "kasefy@example.com";
-
 export const COPY = {
   brand: "Kasefy",
   tagline: "幫補習老師穩定搵 case",

@@ -1,135 +1,41 @@
-# Profile and form backend handoff
+# Profile and listing backend
 
-The web app is still mock-only. These notes map each frontend seam to the reads, writes, validation, and visibility rules a later API must provide. Do not treat mock totals as production analytics.
+The web app now reads and writes through Supabase. Browser calls use the publishable key. Postgres functions enforce ownership, matching, and contact visibility.
 
-Mock state lives in `lib/mock-store.tsx`. Refreshing the page resets login, own listings, bookmarks, view increments, and newly accepted matches. Sample listings in `lib/sample-data.ts` remain.
+Local keys live in `.env.development.local`. Do not put the secret key in any `NEXT_PUBLIC_` variable.
 
-There is currently no HTTP API. Telegram talks to `core/src/kasefy_core` directly.
+## Auth
 
-## Listing lookup
+- Session refresh runs in `proxy.ts`.
+- Signup requires email confirmation.
+- `return` links are limited to same-site paths.
+- Google sign-in stays hidden until `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED=true`.
 
-Frontend seam: `lib/resolve-case.ts`, feed overlay in `LandingFeed`, `CaseDetailLoader`, `EditCaseLoader`.
+## Profiles
 
-Needed:
+- `get_my_profile` and `update_my_contact` are owner-only.
+- Contact details never appear on public listing reads.
+- Tutor photos upload to the `avatars` bucket under `{auth_user_id}/`.
 
-- `GET /cases?kind=student|tutor&status=open` for feeds
-- `GET /cases/{number}` for public detail
-- `GET /me/cases/{number}` for the owner edit form
+## Listings
 
-Rules:
+- Public feeds call `list_open_cases`.
+- Public detail calls `get_public_case`. Hidden, matched, closed, and removed listings are not public.
+- Owners edit through `get_my_case`, `create_case`, `edit_case`, `hide_case`, `restore_case`, and `close_case`.
+- Modes, areas, and languages are Postgres arrays.
 
-- Overlay owner edits on the public catalog. A listing must appear once.
-- Student detail stays `noindex`. Tutor detail may be indexed.
-- Unknown numbers return 404. Hidden, matched, closed, or removed listings are not public, except the owner may still open their own edit form.
-- Newly published mock listings use `Date.now()` ids. The API should assign stable ids and case numbers.
+## Bookmarks and views
 
-Example public payload:
+- Bookmarks are private: `save_bookmark`, `remove_bookmark`, `list_my_bookmarks`.
+- `POST /api/cases/[number]/views` records one view per listing per browser session.
+- Owner visits, feed impressions, and non-open listings do not increment `view_count`.
 
-```json
-{
-  "number": "T201",
-  "kind": "tutor",
-  "status": "open",
-  "tutorName": "陳嘉怡",
-  "education": "大學畢業生",
-  "subjects": [{ "subject": "英文" }, { "subject": "IELTS" }],
-  "feeMin": 280,
-  "feeMax": 320,
-  "modes": ["上門 1 對 1"],
-  "areas": ["沙田"],
-  "detailLocation": "可上門沙田至大埔",
-  "lessonsPerWeek": 2,
-  "minutesPerLesson": 90,
-  "availability": { "flexible": true, "days": [] },
-  "viewCount": 210,
-  "lifetimeMatchCount": 12
-}
-```
+## Matching
 
-Student payloads must omit tutor-only fields and must not include contact details.
+- Apply, accept, decline, and withdraw use the same rules as `core`: 12-hour reply window, re-apply cooldown, and one open tutor listing.
+- After a match, `list_my_matches` returns the counterpart contact to the two matched users only.
+- A scheduled job marks expired applications as missed.
 
-## Weekly availability
+## Local seed
 
-Frontend seam: `availability` on `CaseRecord`, `AvailabilityPicker`, `formatAvailability`.
-
-Needed on create and update:
-
-```json
-{
-  "availability": {
-    "flexible": false,
-    "days": [
-      { "day": "星期四", "start": "18:00", "end": "20:00" },
-      { "day": "星期五" }
-    ]
-  }
-}
-```
-
-Validation:
-
-- `flexible: true` is exclusive with `days`.
-- Days are `星期一` through `星期日`, Hong Kong time.
-- `start` and `end` are optional together. If one is present, both are required and `start < end`.
-- Omit `availability` for unspecified. Do not invent times for legacy rows.
-- Keep `lessonsPerWeek` and `minutesPerLesson` separate. Availability is possible times, not a booking calendar.
-
-Suggested storage: JSON on `cases`, or a child table keyed by case id and weekday. Telegram cards can keep showing only weekly volume until the bot form is updated.
-
-## Bookmarks
-
-Frontend seam: account-scoped `savedByAccount`, `BookmarkButton`, `/me` 收藏, login return `?save=1`.
-
-Needed:
-
-- `PUT /me/bookmarks/{number}` idempotent save
-- `DELETE /me/bookmarks/{number}` remove
-- `GET /me/bookmarks` private list
-
-Rules:
-
-- Sign-in required. Guests are sent to login and returned to the listing.
-- After login, apply the requested save once. If it is already saved, leave it saved.
-- Bookmarks are private. Do not expose who saved a listing.
-- If a saved listing is no longer public, keep the row and mark it unavailable.
-
-## Listing views
-
-Frontend seam: `recordCaseView` on open public detail, `viewCounts`.
-
-Needed:
-
-- `POST /cases/{number}/views` with a viewer session or account key
-- Public `viewCount` on listing reads
-
-Rules:
-
-- Count an open detail once per viewer session.
-- Do not count the owner, feed impressions, review previews, or rerenders.
-- Hidden or closed listings do not increment.
-- Missing count and zero are different. New listings start at 0.
-
-## Tutor lifetime matches
-
-Frontend seam: `tutorMatchCount(ownerId)`, public tutor activity line.
-
-Core already records a successful match in `accept_application`: one `matches` row per accepted application, keyed by `tutor_user_id`. Count:
-
-```sql
-SELECT COUNT(*) FROM matches WHERE tutor_user_id = :tutor_user_id;
-```
-
-Rules:
-
-- Count accepted matches, not applications, ratings, or completed lessons.
-- Count across all of that tutor’s listings, including closed historical cases.
-- Students do not show a public match counter.
-- Never return private match rows, contact lines, or counterpart identities on a public profile.
-- Pending or declined applications do not change the count. Accepting the same application twice must not increment twice.
-
-## Writes still missing from the web client
-
-- Authenticated create/update for student and tutor listings, including availability
-- Public catalog that is not sample data
-- Bookmark, view, and aggregate match endpoints above
-- Server-side enforcement of the same Zod rules used in `lib/schemas.ts`
+`supabase/seed.sql` loads sample listings for local development only. Production starts empty until real listings are published.

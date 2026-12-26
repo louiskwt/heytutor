@@ -1,9 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { caseNumber } from "@/lib/format";
-import { useMockStore } from "@/lib/mock-store";
+import { useSession } from "@/lib/session";
 import type { CaseRecord } from "@/lib/types";
+import { createClient } from "@/utils/supabase/client";
 import { Button } from "./ui";
 
 export function BookmarkButton({
@@ -14,21 +16,38 @@ export function BookmarkButton({
   compact?: boolean;
 }) {
   const router = useRouter();
-  const { loggedIn, isBookmarked, toggleBookmark } = useMockStore();
+  const { user } = useSession();
   const number = caseNumber(caseRecord.id, caseRecord.kind);
-  const saved = loggedIn && isBookmarked(number);
+  const [saved, setSaved] = useState(false);
+  const pressed = Boolean(user) && saved;
 
-  function onClick(e: React.MouseEvent) {
+  useEffect(() => {
+    if (!user) return;
+    const supabase = createClient();
+    supabase.rpc("list_my_bookmarks").then(({ data }) => {
+      const items = (data as Array<{ number: string }>) ?? [];
+      setSaved(items.some((item) => item.number === number));
+    });
+  }, [number, user]);
+
+  async function onClick(e: React.MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
-    if (!loggedIn) {
+    if (!user) {
       const returnTo = `/cases/${number}?save=1`;
       router.push(
         `/login?return=${encodeURIComponent(returnTo)}&reason=${encodeURIComponent("登入後即可收藏這個個案")}`,
       );
       return;
     }
-    toggleBookmark(number);
+    const supabase = createClient();
+    if (saved) {
+      await supabase.rpc("remove_bookmark", { p_number: number });
+      setSaved(false);
+    } else {
+      await supabase.rpc("save_bookmark", { p_number: number });
+      setSaved(true);
+    }
   }
 
   return (
@@ -36,11 +55,11 @@ export function BookmarkButton({
       type="button"
       variant="secondary"
       className={compact ? "min-h-11 px-3" : undefined}
-      aria-pressed={saved}
+      aria-pressed={pressed}
       onClick={onClick}
       onPointerDown={(e) => e.stopPropagation()}
     >
-      {saved ? "已收藏" : "收藏"}
+      {pressed ? "已收藏" : "收藏"}
     </Button>
   );
 }

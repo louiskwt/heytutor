@@ -1,13 +1,29 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useSyncExternalStore } from "react";
 import { COPY } from "@/lib/texts";
-import { useMockStore } from "@/lib/mock-store";
+import { useSession } from "@/lib/session";
+import { createClient } from "@/utils/supabase/client";
 import { BrandLockup } from "./BrandLockup";
 import { Button } from "./ui";
 
 export function SiteHeader({ compact }: { compact?: boolean }) {
-  const { loggedIn, user, logout } = useMockStore();
+  const router = useRouter();
+  const { user, loading } = useSession();
+  const mounted = useSyncExternalStore(
+    () => () => undefined,
+    () => true,
+    () => false,
+  );
+
+  async function logout() {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    router.push("/");
+    router.refresh();
+  }
 
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-surface/95 backdrop-blur-sm">
@@ -20,10 +36,10 @@ export function SiteHeader({ compact }: { compact?: boolean }) {
           <BrandLockup markSize={compact ? 28 : 36} />
         </Link>
         <div className="flex items-center gap-2">
-          {loggedIn ? (
+          {!mounted || loading ? null : user ? (
             <>
               <span className="hidden max-w-[12rem] truncate text-sm text-ink-muted sm:block">
-                {user?.email}
+                {user.email}
               </span>
               <Button variant="secondary" type="button" onClick={logout}>
                 登出

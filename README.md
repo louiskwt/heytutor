@@ -15,7 +15,7 @@ An admin page for students and tutors to update and manage their profile; and pr
 ## Development
 
 ```bash
-uv sync --group dev
+uv sync --all-packages --group dev
 uv run ruff check .
 uv run ruff format --check .
 uv run pytest

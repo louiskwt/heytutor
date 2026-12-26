@@ -1,8 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { MockStoreProvider } from "@/lib/mock-store";
+import { SessionProvider } from "@/lib/session";
 
 export function Providers({ children }: { children: ReactNode }) {
-  return <MockStoreProvider>{children}</MockStoreProvider>;
+  return <SessionProvider>{children}</SessionProvider>;
 }

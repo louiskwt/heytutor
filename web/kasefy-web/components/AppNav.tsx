@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useMockStore } from "@/lib/mock-store";
+import { readHomeView, writeHomeView } from "@/lib/home-view";
 import { cn } from "./ui";
+import { useState } from "react";
 
 const items = [
   { href: "/", label: "主頁", match: /^\/(tutors)?$/ },
@@ -20,15 +21,14 @@ const items = [
 
 export function AppNav() {
   const pathname = usePathname();
-  const { lastHomeView, setLastHomeView } = useMockStore();
-  const homeHref = lastHomeView === "tutor" ? "/tutors" : "/";
+  const [homeView, setHomeView] = useState<"student" | "tutor">(() => readHomeView());
+  const homeHref = homeView === "tutor" ? "/tutors" : "/";
   const hide =
     pathname.startsWith("/login") ||
     pathname.startsWith("/signup") ||
     pathname.startsWith("/forgot-password") ||
     pathname.startsWith("/reset-password") ||
     pathname.startsWith("/check-email") ||
-    pathname.startsWith("/mock") ||
     /^\/cases\/[^/]+$/.test(pathname);
 
   if (hide) return null;
@@ -53,7 +53,9 @@ export function AppNav() {
                   aria-label={item.profile ? item.label : undefined}
                   onClick={() => {
                     if (item.href === "/") {
-                      setLastHomeView(pathname.startsWith("/tutors") ? "tutor" : "student");
+                      const next = pathname.startsWith("/tutors") ? "tutor" : "student";
+                      writeHomeView(next);
+                      setHomeView(next);
                     }
                   }}
                 >

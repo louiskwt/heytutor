@@ -1,20 +1,27 @@
 "use client";
 
-import { Suspense } from "react";
-import { useMockStore } from "@/lib/mock-store";
-import { resolveCase } from "@/lib/resolve-case";
+import { Suspense, useEffect, useState } from "react";
+import { toCaseRecord } from "@/lib/mappers";
 import type { CaseRecord } from "@/lib/types";
+import { createClient } from "@/utils/supabase/client";
 import { CaseDetailView } from "./CaseDetailView";
 
 export function CaseDetailLoader({
   number,
-  sample,
+  initial,
 }: {
   number: string;
-  sample: CaseRecord | null;
+  initial: CaseRecord | null;
 }) {
-  const { ownCases } = useMockStore();
-  const caseRecord = resolveCase(number, ownCases) ?? sample;
+  const [caseRecord, setCaseRecord] = useState<CaseRecord | null>(initial);
+
+  useEffect(() => {
+    if (initial) return;
+    const supabase = createClient();
+    supabase.rpc("get_my_case", { p_number: number }).then(({ data }) => {
+      if (data) setCaseRecord(toCaseRecord(data as Record<string, unknown>));
+    });
+  }, [initial, number]);
 
   if (!caseRecord) {
     return (

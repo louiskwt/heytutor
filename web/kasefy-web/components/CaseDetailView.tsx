@@ -3,9 +3,9 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { caseNumber, formatFee } from "@/lib/format";
-import { useMockStore } from "@/lib/mock-store";
+import { useSession } from "@/lib/session";
 import type { CaseRecord } from "@/lib/types";
-import { COPY } from "@/lib/texts";
+import { createClient } from "@/utils/supabase/client";
 import { BookmarkButton } from "./BookmarkButton";
 import { CaseProfileSummary } from "./CaseProfileSummary";
 import { MatchFlow } from "./MatchFlow";
@@ -13,31 +13,31 @@ import { Button } from "./ui";
 
 export function CaseDetailView({ caseRecord }: { caseRecord: CaseRecord }) {
   const [matchOpen, setMatchOpen] = useState(false);
+  const [views, setViews] = useState(caseRecord.viewCount);
   const fee = formatFee(caseRecord.feeMin, caseRecord.feeMax);
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { loggedIn, saveBookmark, ownCases, recordCaseView, viewCounts, tutorMatchCount } =
-    useMockStore();
+  const { user } = useSession();
   const number = caseNumber(caseRecord.id, caseRecord.kind);
-  const viewerIsOwner =
-    loggedIn &&
-    ownCases.some(
-      (item) => item.id === caseRecord.id && item.kind === caseRecord.kind,
-    );
-  const views = viewCounts[number];
-  const matches =
-    caseRecord.kind === "tutor" ? tutorMatchCount(caseRecord.ownerId) : undefined;
+  const matches = caseRecord.kind === "tutor" ? caseRecord.lifetimeMatchCount : undefined;
 
   useEffect(() => {
-    if (!loggedIn || searchParams.get("save") !== "1") return;
-    saveBookmark(number);
-    router.replace(`/cases/${number}`);
-  }, [loggedIn, number, router, saveBookmark, searchParams]);
+    if (!user || searchParams.get("save") !== "1") return;
+    const supabase = createClient();
+    supabase.rpc("save_bookmark", { p_number: number }).then(() => {
+      router.replace(`/cases/${number}`);
+    });
+  }, [number, router, searchParams, user]);
 
   useEffect(() => {
     if (caseRecord.status !== "open") return;
-    recordCaseView(number, viewerIsOwner);
-  }, [caseRecord.status, loggedIn, number, recordCaseView, viewerIsOwner]);
+    fetch(`/api/cases/${number}/views`, { method: "POST" })
+      .then((response) => response.json())
+      .then((payload: { viewCount?: number }) => {
+        if (typeof payload.viewCount === "number") setViews(payload.viewCount);
+      })
+      .catch(() => undefined);
+  }, [caseRecord.status, number]);
 
   return (
     <>
@@ -78,23 +78,30 @@ function AsidePanel({
   onMatch: () => void;
 }) {
   return (
-    <div className="sticky top-24 space-y-4 rounded-xl border border-border bg-surface p-4">
-      <p className="tabular-nums text-xl font-semibold text-ink">{fee}</p>
+    <div className="sticky top-24 space-y-3 rounded-xl border border-border bg-surface p-4">
+      <p className="text-lg font-semibold">{fee}</p>
       <Button type="button" variant="match" className="w-full" onClick={onMatch}>
-        {COPY.match}
+        配對
       </Button>
-      <p className="text-sm text-ink-muted">配對成功後才會交換聯絡方式。</p>
     </div>
   );
 }
 
-function MobileMatchBar({ fee, onMatch }: { fee: string; onMatch: () => void }) {
+function MobileMatchBar({
+  fee,
+  onMatch,
+}: {
+  fee: string;
+  onMatch: () => void;
+}) {
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-border bg-surface px-4 py-3 md:hidden">
-      <p className="min-w-0 truncate tabular-nums font-semibold text-ink">{fee}</p>
-      <Button type="button" variant="match" className="shrink-0" onClick={onMatch}>
-        {COPY.match}
-      </Button>
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface p-3 md:hidden">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
+        <p className="font-semibold">{fee}</p>
+        <Button type="button" variant="match" onClick={onMatch}>
+          配對
+        </Button>
+      </div>
     </div>
   );
 }
